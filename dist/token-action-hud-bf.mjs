@@ -2,7 +2,7 @@ const constants = {
   modulePath: 'modules/token-action-hud-bf',
   moduleId: 'token-action-hud-bf',
   moduleLabel: `Token Action HUD Black Flag`,
-  requiredCoreModuleVersion: '2.0'
+  requiredCoreModuleVersion: '2'
 };
 
 const defaults = {
@@ -563,7 +563,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             icon1: this.#getProficiencyIcon(proficiency),
             info1: (this.actor && mod) ? {
               text: coreModule.api.Utils.getModifier(mod),
-              title: `${game.i18n.localize("BF.Armor.Modifier.Label")}: ${coreModule.api.Utils.getModifier(mod)}`
+              title: `${game.i18n.localize("BF.ARMOR.FIELDS.modifier.label")}: ${coreModule.api.Utils.getModifier(mod)}`
             } : null,
             info2: (this.actor && ability.value) ? {
               text: `(${ability.value})`,
@@ -582,7 +582,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
     }
 
     async #buildSkills() {
-      const skills = this.actor?.system.proficiencies.skills || CONFIG.BlackFlag.skills;
+      const skills = this.actor?.system.proficiencies?.skills || CONFIG.BlackFlag.skills;
 
       const actions = Object.entries(skills)
         .map(([skillId, skill]) => {
@@ -594,7 +594,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             icon1: this.#getProficiencyIcon(skill.proficiency),
             info1: (this.actor) ? {
               text: coreModule.api.Utils.getModifier(skill.mod),
-              title: `${game.i18n.localize("BF.Armor.Modifier.Label")}: ${coreModule.api.Utils.getModifier(skill.mod)}`
+              title: `${game.i18n.localize("BF.ARMOR.FIELDS.modifier.label")}: ${coreModule.api.Utils.getModifier(skill.mod)}`
             } : null,
             listName: this.#getListName("skill", name),
             tooltip: game.i18n.format("BF.Skill.Action.CheckSpecific", {skill: name}),
@@ -620,7 +620,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             icon1: this.#getProficiencyIcon(tool.proficiency),
             info1: (this.actor) ? {
               text: coreModule.api.Utils.getModifier(tool.mod),
-              title: `${game.i18n.localize("BF.Armor.Modifier.Label")}: ${coreModule.api.Utils.getModifier(tool.mod)}`
+              title: `${game.i18n.localize("BF.ARMOR.FIELDS.modifier.label")}: ${coreModule.api.Utils.getModifier(tool.mod)}`
             } : null,
             listName: this.#getListName("toolCheck", name),
             tooltip: game.i18n.format("BF.Tool.Action.CheckSpecific", {tool: name}),
@@ -646,10 +646,10 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
             icon1: this.#getProficiencyIcon(vehicles.proficiency),
             info1: (this.actor) ? {
               text: coreModule.api.Utils.getModifier(vehicles.mod),
-              title: `${game.i18n.localize("BF.Armor.Modifier.Label")}: ${coreModule.api.Utils.getModifier(vehicles.mod)}`
+              title: `${game.i18n.localize("BF.ARMOR.FIELDS.modifier.label")}: ${coreModule.api.Utils.getModifier(vehicles.mod)}`
             } : null,
             listName: this.#getListName("vehicleCheck", name),
-            tooltip: game.i18n.format("BF.Vehicle.Action.CheckSpecific", {vehicle: name}),
+            tooltip: game.i18n.format("BF.VEHICLE.Action.CheckSpecific", {vehicle: name}),
             system: {actionType: "vehicleCheck", actionId: vehiclesId}
           };
         });
@@ -855,7 +855,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
         spellsMap.set(type, circleMap);
       }
 
-      for (const [circle, slot] of Object.entries(this.actor.system.spellcasting.slots)) {
+      for (const [circle, slot] of Object.entries(this.actor.system?.spellcasting?.slots ?? {})) {
         const value = slot?.value ?? '∞';
         const max = slot?.max ?? '∞';
 
@@ -930,7 +930,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
           name: item.name,
           listName: this.#getListName('container', item.name),
           type: 'system',
-          icon1: '<i class="fas fa-box-open></i>',
+          icon1: '<i class="fas fa-box-open"></i>',
           settings: {
             image: coreModule.api.Utils.getImage(item),
             style: 'tab'
@@ -1043,8 +1043,22 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
           id: type,
           name: game.i18n.localize(config.label),
           tooltip: game.i18n.localize(config.hint),
-          system: {actionId: 'rest'}
+          system: {actionId: type}
         };
+      }
+
+      const actors = this.actor ? [this.actor] : this.actors;
+
+      if (actors?.length && actors.every(actor => actor?.type === 'pc')) {
+        const info1 = this.actor ? {
+          class: 'tah-spotlight',
+          text: `${this.actor.system.attributes.luck.value}/${CONFIG.BlackFlag.luck.max}`,
+          title: game.i18n.localize('BF.Luck.Current')
+        } : null;
+
+        for (const [id, label] of [['addLuck', 'BF.Luck.Action.Add'], ['removeLuck', 'BF.Luck.Action.Remove']]) {
+          characterTypes[id] = {id, name: game.i18n.localize(label), info1};
+        }
       }
 
       return {'character': characterTypes};
@@ -1231,7 +1245,6 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
     }
 
     #getTooltip(item) {
-      debugger;
       if (this.#tooltipsSetting === "none") return "";
 
       if (this.#tooltipsSetting === "full" && foundry.utils.getType(item.system.richTooltip) === "function") {
@@ -1249,7 +1262,7 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
     }
 
     #getActionName(name) {
-      if (this.#maxCharacters > 0) {
+      if (this.#maxCharacters > 0 && name.length > this.#maxCharacters) {
         return name.substring(0, this.#maxCharacters) + '…';
       }
 
@@ -1274,10 +1287,10 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
           else if (item.system.target.affects.count === 1)
             icon1 = `<i class="fa-solid fa-user" data-tooltip="${game.i18n.localize("BF.TARGET.Label[one]")}"></i>`;
 
-          if (item.system.range.units === "touch")
+          if (item.system.range.unit === "touch")
             icon2 = `<i class="fa-solid fa-hand" data-tooltip="${game.i18n.localize("BF.WEAPON.FIELDS.range.label")}"></i>`;
           else if (item.system.range.value > 0)
-            icon2 = `<i class="fa-solid fa-ruler data-tooltip=${game.i18n.localize("BF.WEAPON.FIELDS.range.label")}"></i>`;
+            icon2 = `<i class="fa-solid fa-ruler" data-tooltip="${game.i18n.localize("BF.WEAPON.FIELDS.range.label")}"></i>`;
 
           if (this.#showPreparedness && item.system.prepared)
             icon3 = `<i class="fa-solid fa-check" data-tooltip="${game.i18n.localize("BF.Spell.Preparation.Prepared")}"></i>`;
@@ -1430,8 +1443,15 @@ Hooks.once('tokenActionHudCoreApiReady', async (coreModule) => {
           if (game.combat?.current?.tokenId === token?.id)
             return game.combat?.nextTurn();
           break;
-        case 'rest':
-          await actor.rest({type: action.id});
+        case 'long':
+        case 'short':
+          await actor.rest({type: actionId});
+          break;
+        case 'addLuck':
+          await actor.system.addLuck();
+          break;
+        case 'removeLuck':
+          await actor.update({ "system.attributes.luck.value": actor.system.attributes.luck.value - 1 });
           break;
         case 'toggleItemPiles':
         case 'makeItemPile':

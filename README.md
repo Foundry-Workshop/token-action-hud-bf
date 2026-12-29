@@ -24,7 +24,8 @@ Token Action HUD Black Flag is a repositionable HUD of actions for a selected to
 **IMPORTANT** — Token Action HUD Black Flag requires the [Token Action HUD Core](https://foundryvtt.com/packages/token-action-hud-core) module to be installed.
 
 **Required Core version:**
-- TAH black-flag v0.0.4: Core v2.0
+- TAH black-flag v0.2.0 and newer: Core v2.1
+- TAH black-flag v0.0.4 - v0.1.1: Core v2.0
 
 ## Recommended Modules
 * Token Action HUD Black Flag supports several actions from the [Item Piles](https://foundryvtt.com/packages/item-piles) modules

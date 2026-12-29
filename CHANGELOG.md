@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.2.0
+- Requires Foundry v14, Black Flag 3.0 and Token Action HUD Core 2.1
+- Added buttons for adding and removing Luck Points, with the current Luck shown on them (thanks to jsanc525)
+- Fixed the HUD not loading with Token Action HUD Core 2.1 (thanks to jsanc525)
+- Fixed the HUD not rendering for actors without spell slots (thanks to jsanc525)
+- Fixed Short Rest and Long Rest buttons (thanks to jsanc525)
+- Fixed the HUD not rendering for actors with an Item in a container
+- Fixed the HUD not rendering for vehicles, lairs and siege weapons
+- Fixed untranslated modifier and vehicle check tooltips
+- Fixed missing tooltip of the range icon on Spells
+- Fixed Max Characters setting adding `…` to names shorter than the limit
+- Removed a leftover `debugger` statement (thanks to jsanc525)
+
 ## v0.1.1
 - Fixed Rich tooltips not showing despite setting
 
